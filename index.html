@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PSC 2219 final review podcast</title>
+<meta name="claude:search" content="A study podcast player with two review episodes for a political parties course final: a ten-minute quick review and an hour-long full review. Press play to hear it read aloud in the device's voice; it remembers where you stopped, has speed control, chapters and a scrolling transcript that highlights each sentence. Like a podcast app or audiobook player for exam review.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--panel:#26172d;--line:#3d2847;--ink:#fff;--mute:#c9b8d6;--rose:#ff8fa3;--dusk:#8f7aa8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;font-weight:300;line-height:1.05;margin:0}
+button,select{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 64px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header h1{font-size:clamp(32px,6vw,52px)}
+header p{color:var(--mute);margin:8px 0 20px;max-width:62ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button{background:transparent;border:1px solid var(--line);border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--rose);color:#1a0f1f;border-color:var(--rose);font-weight:600}
+.player{background:var(--panel);border-radius:20px;padding:20px;display:grid;gap:16px}
+.now{font-family:"Inter Tight",sans-serif;font-size:clamp(20px,3.4vw,28px);font-weight:300;min-height:2.4em}
+.now small{display:block;font:600 13px Inter,sans-serif;color:var(--rose);margin-bottom:4px}
+.bar{height:10px;background:var(--line);border-radius:5px;cursor:pointer;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--rose);border-radius:5px;width:0}
+.times{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin-top:6px}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ctl button{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:18px}
+.ctl #play{width:68px;height:68px;background:var(--rose);color:#1a0f1f;border:0;font-size:24px}
+.ctl label{display:flex;gap:6px;align-items:center;color:var(--mute);font-size:14px}
+.ctl select{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px;max-width:220px}
+.note{color:var(--mute);font-size:13px;margin:0}
+</style>
+<div class="wrap">
+<header>
+<h1>PSC 2219 final review podcast</h1>
+<p>Two episodes built from your study guide. Press play and it reads aloud; it saves your spot, so you can stop anytime and pick up where you left off.</p>
+</header>
+<div class="tabs" id="tabs"></div>
+<section class="player" aria-label="Player">
+<div class="now" id="now" aria-live="polite"><small id="chap">Loading</small><span id="line"></span></div>
+<div><div class="bar" id="bar" role="slider" aria-label="Position" tabindex="0"><i id="fill"></i></div>
+<div class="times"><span id="el">0:00</span><span id="tot">0:00</span></div></div>
+<div class="ctl">
+<button id="prevc" aria-label="Previous chapter">⏮</button>
+<button id="back" aria-label="Back one sentence">↺</button>
+<button id="play" aria-label="Play">▶</button>
+<button id="fwd" aria-label="Forward one sentence">↻</button>
+<button id="nextc" aria-label="Next chapter">⏭</button>
+<label>Speed <select id="rate"><option>0.8</option><option selected>1</option><option>1.1</option><option>1.25</option><option>1.5</option><option>1.75</option><option>2</option></select></label>
+<label>Voice <select id="voice"></select></label>
+</div>
+<p class="note" id="msg">Uses your device's built-in voice. Your spot is saved in this browser.</p>
+</section>
+</div>
+<style>
+.cols{max-width:980px;margin:0 auto;padding:0 16px 64px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.cols{grid-template-columns:260px minmax(0,1fr)}.chaps{position:sticky;top:16px;align-self:start}}
+.chaps h2,.tx h2{font-size:22px;margin-bottom:10px}
+.chaps ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.chaps button{width:100%;text-align:left;background:transparent;border:0;border-left:3px solid var(--line);padding:8px 10px;min-height:44px;cursor:pointer;color:var(--mute)}
+.chaps button.on{border-color:var(--rose);color:var(--ink);font-weight:600}
+.tx h3{font:600 15px Inter,sans-serif;color:var(--rose);margin:24px 0 6px}
+.tx p{margin:0 0 12px;max-width:70ch;color:var(--mute)}
+.tx span{cursor:pointer;border-radius:4px}
+.tx span:hover{color:var(--ink)}
+.tx span.cur{background:var(--rose);color:#1a0f1f}
+.tx span.done{color:var(--ink)}
+</style>
+<div class="cols">
+<nav class="chaps" aria-label="Chapters"><h2>Chapters</h2><ol id="chaps"></ol></nav>
+<article class="tx"><h2>Transcript</h2><div id="tx"></div></article>
+</div>
+<script>
+{
+const EP={
+quick:{name:"Quick review · about 10 min",secs:[
+{t:"The exam in one minute",p:[
+`Welcome to the quick review for the PSC 2219 final. This is the ten minute version: just the lists and the big ideas you most need tomorrow.`,
+`The final is the same format as the first two exams: fifteen multiple choice, seven short answers, and one essay. It is not cumulative. It starts with the election lecture and runs through the end of the course. And remember his rule: when a question says identify and describe, do both. Name each item, then give a sentence on it.`]},
+{t:"Elections and campaigns",p:[
+`First, the six rules of the game that can change an election's outcome. Closing times. The process of voting, meaning early voting, mail voting, and same day registration. Ballot format. Voting systems, like the punch cards in Florida in 2000. The dates of elections. And legislative redistricting.`,
+`Next, the shift from party centered to candidate centered campaigns. Before 1968 the party ran your campaign. Now candidates run their own, for five reasons: electoral reform, meaning primaries; the emergence of independent professionals like managers, speechwriters, and pollsters; new forms of communication; the arrival of direct mail and PACs; and the proliferation of interest groups.`,
+`That creates three tensions between candidates and the party: differences in message, differences in goals, and competing alliances. The message example is the 2006 Tennessee Senate race, where a national party ad against Harold Ford Junior backfired on Bob Corker.`]},
+{t:"Money",p:[
+`Campaign money comes from five sources: individuals, about sixty percent; political action committees, which mostly buy access; the parties; the candidates themselves; and public funding, which is effectively dead.`,
+`The 1970s reforms had four parts: contribution limits, spending limits, public disclosure of gifts of two hundred fifty dollars or more, and public funding of presidential campaigns. The two big loopholes are independent spending, meaning super PACs that cannot coordinate with the candidate, and issue advocacy ads that never say vote for or vote against. His image for all of this is Whac-A-Mole.`]},
+{t:"Parties in Congress",p:[
+`Parties organize Congress in three ways: party leaders become the chamber's leaders, parties assign members to committees, and the majority sets the agenda.`,
+`Know the history as a swing. Decentralized in the 1880s, which Woodrow Wilson complained about. Centralized under Speaker Joe Cannon, until the 1910 revolt. Then decentralized under the seniority rule from about 1920 to 1970, when Southern Democrats with safe seats chaired the committees and blocked civil rights.`,
+`In the early 1970s Democrats democratized the House with four reforms: chairs chosen on more than seniority, the caucus able to remove chairs by secret ballot, one subcommittee chair per member, and committee assignments moved from Ways and Means to the caucus and Speaker.`,
+`In 1994 Newt Gingrich and the Contract with America flipped it back to centralized. His five reforms: chairs picked regardless of seniority, a six year limit on chairs, an eight year limit on the Speaker that was later repealed, chairs picking subcommittee chairs, and committee staff cut by a third.`,
+`The Senate went from a 1950s club to an individualistic body because of three things: new issues, new interest groups, and television. The effects: more committees, broader issues, more individualism, media careers, and more filibusters. It now takes sixty votes to end a filibuster.`]},
+{t:"Party discipline",p:[
+`Leaders have four carrots: committee membership, committee and subcommittee chairs, campaign assistance, and constituent legislation and appointments. Sticks backfire, as Phil Gramm and Jim Jeffords showed.`,
+`Three kinds of issues unify a party: organizational and procedural votes, presidential initiatives, and core party issues. And five conditions unify a party: polarization, close competition between the parties, centralized leadership, party patronage, and the style of individual leaders, like Tom DeLay.`]},
+{t:"President, agencies, courts",p:[
+`The president plays two party roles: chief campaigner and head of the ticket, which is about coattails.`,
+`Four things limit a president's control of agencies: constituency pressure, which is the spokes in a wheel picture; protection by the legislature, like the FBI director's ten year term; required shared power, like bipartisan commissions; and term limits, which let career staff wait out an administration.`,
+`For courts, judges are not Democratic or Republican judges; they have a judicial philosophy, constructionism or activism. The party helps in three steps: identify, vet, and confirm. Remember Souter as the vetting mistake and Bork as the reason nominees now dodge questions.`]},
+{t:"Polarization and divided government",p:[
+`A coalition altering issue has four characteristics: it is broad and deep, stays on the agenda a long time, can provoke resistance, and cuts across party lines. The three issues are national security, race, and social issues.`,
+`Four groups shifted, and each has a label. Southern whites, realigning. Black voters, realigning, the boost kind. Catholics, de-aligning, now about evenly split. White evangelicals, emerging.`,
+`Polarization grew for three reasons: party realignment or sorting, demographic changes, and redistricting. Breaking up the Solid South also made elections more competitive.`,
+`Divided government came from split ticket voting, not from voters wanting checks and balances. Four factors: ideology, lack of electoral competition, candidate centered politicians, and ballot mechanisms.`]},
+{t:"Rapid-fire check",p:[
+`Now a rapid fire check. I'll ask a question, pause the player if you need to, and then I'll give the answer.`,
+`What were the two loopholes he stressed in campaign finance? Independent spending through super PACs, and issue advocacy ads.`,
+`Who chaired the Rules Committee and blocked bills as a Southern Democrat? Howard Smith of Virginia.`,
+`Why did the 1970s Democrats use a secret ballot to remove committee chairs? So the chair could not find out who voted against him and punish them.`,
+`What did Gingrich do to committee staff? He cut it by one third, because fewer staff means less gets done.`,
+`How long can a House Republican chair a committee? Six years, and time as ranking member counts toward it. Senate Republicans get six as chair plus six as ranking member.`,
+`Why did the Contract with America stall? The Senate never signed on, and the balanced budget amendment fell one vote short when Mark Hatfield voted no.`,
+`What do Phil Gramm and Jim Jeffords show? That punishing members can backfire. Gramm switched parties and got his committee seat back as a Republican, and Jeffords left his party and flipped control of the Senate.`,
+`Who is the example of a leader's style uniting a party? Tom DeLay, the Republican whip who was willing to be the enforcer.`,
+`What protects the FBI director from a president? A ten year term, longer than any president's, which is protection by the legislature.`,
+`What is the difference between constructionism and activism? Constructionism reads the Constitution narrowly; activism treats it as a living document read broadly.`,
+`Who was George H. W. Bush's biggest mistake, by his own account? David Souter, who turned out moderate because no one vetted him properly.`,
+`Who wrote The Real Majority, and what was their point? Scammon and Wattenberg, two Democrats, warning their party it was out of step with average voters on social issues.`,
+`Why are Catholics called de-aligning instead of realigning? They moved away from Democrats but did not become Republican; they are now evenly split.`,
+`Why are white evangelicals called emerging? They had been politically inactive as a group for about forty years and entered politics in the 1970s, becoming the Republican base.`,
+`Did voters choose divided government on purpose? No. It came from split ticket voting, driven by ideology, lack of competition, candidate centered politicians, and ballot mechanisms.`,
+`Why do interest groups want a senator as their champion? Senators serve six years and get more media attention than House members.`]},
+{t:"Interest groups and sign-off",p:[
+`Finally, the six roles of interest groups: identify and educate about issues, provide solutions, political support, campaign funds, serve as a resource, and job opportunities. Groups need a champion in Congress, ideally a senator.`,
+`That's the quick review. If you have more time, switch to the full episode for the stories and details behind each list. Good luck tomorrow.`]}
+]},
+mid:{name:"Standard review · about 30 min",secs:[
+{t:"The exam and how to answer",p:[
+`Welcome to the thirty minute review for the PSC 2219 final. This version covers every topic on the exam with the key examples, without all the detail of the full hour. You can stop anytime; your spot is saved.`,
+`The final has the same format as the first two exams: fifteen multiple choice, seven short answers, and one essay, usually with about three parts. Bullet points are fine. It is not cumulative; it covers everything from the election lecture on November third to the end.`,
+`Two things to keep in mind. The professor tests what he spent the most time on, especially his numbered lists. And when a question says identify and describe, give the item and one sentence about it. He took points off on exam two when students only listed.`]},
+{t:"Rules of the game",p:[
+`The election unit starts with the idea that the rules of the game shape outcomes, which is why parties pay close attention to them. He gave six.`,
+`Closing times: each state sets them, and historically Republicans voted during the day while Democrats, many of them factory workers, voted in the evening. So parties fight in court over keeping polls open when lines are long, depending on who they think is in line.`,
+`The process of voting: early voting, mail in voting, and same day registration. The easier it is to vote, the more people vote.`,
+`Ballot format: listing candidates by office instead of by party discourages straight ticket voting, and long ballots with confusing referendums make voters skip races.`,
+`Voting systems: punch cards, levers, touch screens, and paper. In Florida in 2000, dimpled chads helped decide the presidency.`,
+`Dates of elections: local elections held on separate days get low but intense turnout focused on local issues.`,
+`And legislative redistricting: normally every ten years after the census, but increasingly done mid decade for partisan advantage.`]},
+{t:"Candidate-centered campaigns",p:[
+`Before 1968, campaigns were party centered: once you were nominated, the party ran your schedule, press, and much of your fundraising. Since 1968 they are candidate centered, for five reasons.`,
+`Electoral reform: primaries mean you must build your own organization to win the nomination before the party is involved. The emergence of independent professionals: candidates hire their own managers, speechwriters, schedulers, press staff, and pollsters, who are loyal to the candidate. New forms of communication: from radio to TV to social media and phones, cheaper and with instant feedback. The arrival of direct mail and PACs: mass mailings from the early 1970s, later email and online giving like Bernie Sanders, plus legal lump sums from PACs. And the proliferation of interest groups, which supply the volunteers and ground game the party once provided.`,
+`This creates three tensions with the party. Differences in message: the national party arrives late and thinks it knows better. In the 2006 Tennessee Senate race, an RNC ad mocking Harold Ford Junior was seen as racially charged, and Bob Corker had to publicly ask them to stop. Differences in goals: the candidate wants to win their race, while the party wants coattails for the whole ticket, even where the party label hurts. And competing alliances: the groups and staff who backed the candidate in the primary stay the closest advisers, while the party wants to be number one.`]},
+{t:"Money and reform",p:[
+`Five sources of campaign money. Individuals give about sixty percent, with per election limits. PACs give about five thousand dollars per election, and their money mostly buys access, not votes; it follows the majority party that controls committees. Parties give limited amounts directly and can spend more independently. Candidates can spend unlimited personal money, which is why parties recruit wealthy candidates like Bloomberg or Perot for hard races. And public funding, which is effectively dead because it comes with spending limits.`,
+`The 1970s Federal Election Campaign Act had four parts: contribution limits, spending limits that only apply if you take public money, public disclosure of gifts of two hundred fifty dollars or more, and public funding of presidential campaigns, which still helps a third party that gets five percent of the vote and is on the ballot in twenty states.`,
+`The two big loopholes. Independent spending: super PACs can raise and spend unlimited amounts as long as they do not coordinate with the candidate, though they are often run by the candidate's longtime allies. And issue advocacy ads, which can be coordinated as long as they never say vote for or vote against. His summary is Whac-A-Mole: every reform gets a workaround or loses in court.`]},
+{t:"Parties organize Congress",p:[
+`Parties organize Congress in three ways. Party leaders become the chamber's leaders: the majority's pick becomes Speaker, and whips count votes and pressure members. Parties assign members to committees, and a seat that matters back home, like Agriculture, Armed Services, or Appropriations, the College of Cardinals, is a reward for loyalty. And the majority sets the agenda: which bills come up, which amendments, and when.`,
+`Power in the House has swung back and forth. In the 1880s, Woodrow Wilson's Congressional Government complained of a decentralized House run by committee chairs. In the early 1900s, Speaker Joe Cannon centralized everything, chairing Rules and naming every chair, until a 1910 revolt. From about 1920 to 1970, the seniority rule decentralized it again, handing chairs to Southern Democrats with safe seats. In 1957 they held thirteen of nineteen chairs, and men like Graham Barden on Education and Labor and Howard Smith on Rules blocked civil rights.`,
+`In the early 1970s, young post Watergate Democrats democratized the House with four reforms: chairs chosen on more than seniority; the caucus able to remove chairs by secret ballot, which removed F. Edward Hebert of Armed Services and made Southern Democrats vote with the party more; one subcommittee chair per member, with about one hundred fifty subcommittees; and committee assignments moved from Ways and Means to the caucus and Speaker. The drawback was slower decisions, as Clinton's 1993 health plan showed.`,
+`In 1994, Newt Gingrich led Republicans to the House majority on the Contract with America and centralized power again: chairs chosen regardless of seniority, a six year limit on chairs, an eight year limit on the Speaker that was later repealed, chairs picking subcommittee chairs, and committee staff cut by a third. The House passed the Contract, but the Senate never signed on, and the balanced budget amendment fell one vote short.`,
+`The textbook's explanation for stronger leaders is conditional party government: when a party's voters become alike and different from the other party's, its members give leaders more power. The limit shows in the Freedom Caucus, which used a tiny majority to oust Speaker Kevin McCarthy in 2023.`]},
+{t:"The Senate and party discipline",p:[
+`The Senate in the 1950s was a club: friendly across parties, small staffs, apprenticeships, seniority, and constituent service. In the early 1960s three things changed it: new issues like civil rights, the environment, consumer rights, Vietnam, and women's issues; new interest groups looking for senators to champion their causes; and television, which wanted senators as spokespeople. The effects were more committees, broader national issues, more individualism, media careers, and many more filibusters. Ending a filibuster now takes sixty votes, and the threat alone blocks bills, with exceptions for reconciliation and nominations.`,
+`Leaders keep members in line mostly with carrots, because sticks backfire. Phil Gramm lost his Budget seat, switched parties, and got it back as a Republican. Jim Jeffords, snubbed by his party, left it and flipped the Senate. The four carrots: committee membership, committee and subcommittee chairs, campaign assistance, and constituent legislation and appointments.`,
+`Three kinds of issues unify parties: organizational and procedural votes, presidential initiatives, and core party issues. And five conditions unify parties: polarization, close interparty competition, centralized leadership, party patronage, and the style of individual leaders, like Tom DeLay, the whip who was willing to be the enforcer.`]},
+{t:"President, agencies and courts",p:[
+`The president leads his party in two ways: as chief campaigner, raising money and drawing attention, and as head of the ticket, where his popularity affects every candidate through coattails, which is why his party usually loses midterm seats.`,
+`Presidents are often frustrated with the bureaucracy, for four reasons. Constituency pressure, the spokes in a wheel: agency heads are pulled by White House staff, the law, Congress, career staff, the media, and interest groups. Protection by the legislature, like the FBI director's ten year term. Required shared power, like bipartisan commissions such as the Federal Election Commission. And term limits, which let career staff slow roll rules and wait out a president.`,
+`Judges serve for life, so presidents now pick nominees in their forties. Judges are not Democratic or Republican judges; they have a judicial philosophy, constructionism or activism, that usually matches the appointing party. The party helps in three steps: identify, vet, and confirm. Trump agreed to pick from a Federalist Society list. David Souter was the vetting mistake who turned out moderate. Robert Bork, defeated after answering questions openly, is why nominees now dodge.`]},
+{t:"Polarization and the four groups",p:[
+`1968 was not a realigning election, because Republicans won the presidency but not Congress. Instead there was a secular realignment driven by coalition altering issues. These have four characteristics: they are broad and deep, stay on the agenda a long time, can provoke resistance, and cut across party lines.`,
+`The three issues were national security, where Vietnam split Democrats into doves and hawks; race, from the 1964 Civil Rights Act and Goldwater to the Southern strategy, busing, and quotas; and social issues, defined by Democrats Scammon and Wattenberg in The Real Majority, like crime, school prayer, and abortion. Democrats lost the most because they were the bigger, more diverse party.`,
+`Four groups shifted. Southern whites, realigning: from seventy six percent Democratic in 1952 to majority Republican. Black voters, realigning in the boost sense: from about sixty to about ninety percent Democratic. Catholics, de-aligning: from about two thirds Democratic to evenly split, because of rising status and social issues like abortion. White evangelicals, emerging: inactive for decades, they organized in the 1970s, felt betrayed by Carter, built the Moral Majority, and became the Republican base under Reagan. Registration lagged voting: Reagan Democrats' children became Republicans.`,
+`Polarization grew for three reasons: party realignment, as voters sorted by ideology and the moderate bridge disappeared; demographic change, as whites moved to the suburbs and districts became more homogeneous; and redistricting, which created safe seats where only the primary matters. Breaking up the Solid South also brought greater electoral competition.`]},
+{t:"Divided government and interest groups",p:[
+`Divided government means one party has the presidency and the other has at least one chamber. Voters did not choose it on purpose; it came from split ticket voting, which peaked around twenty six percent and is now in single digits. Four factors: ideology, as voters matched views to candidates while parties were mixed; lack of electoral competition; candidate centered politicians who ran toward the center; and ballot mechanisms that removed the straight ticket box. Today a new president usually gets two years of unified government and loses a chamber at the midterm.`,
+`Interest groups play six roles: identify and educate about issues, provide solutions, political support, campaign funds, serve as a resource, and job opportunities. They need a champion in Congress, ideally a senator, to carry their bill.`]},
+{t:"Sign-off",p:[
+`That's the thirty minute review. You've heard every topic, the key names, and ten practice questions with model answers, and essay outlines. Get some rest, and good luck tomorrow.`]}
+]},
+full:{name:"Full review · about 1 hour",secs:[
+{t:"Welcome and how the exam works",p:[
+`Welcome to the full review for the PSC 2219 final. This episode runs about an hour and walks through everything from the election lecture on November third to the end of the course, in the order the professor taught it. You can stop anytime; the player saves your place.`,
+`First, the logistics. The final is on December fifteenth, about five twenty to seven twenty, in the regular classroom. The professor said it is exactly the same format as the first two exams: fifteen multiple choice questions, seven short answer questions, and one essay. The essay usually has about three parts. You can answer the short answers and the essay in bullet points.`,
+`It is not cumulative. In his words, they finished the nominations for exam two, so from the election moving forward until the end is what this exam covers.`,
+`Two grading habits matter. He tests the topics he spent the most time on, and above all anything he gave as a numbered list. When he says, I'll give you five of them, that is a likely short answer. And when a question says identify and describe, he wants both. On exam two he took points off for answers that named the items without describing them. So as you listen, notice each list and say to yourself one sentence about every item.`]},
+{t:"The rules of the game",p:[
+`The election unit began with an idea he repeated often: the rules of the game shape the outcome, which is why parties pay lawyers a lot to know them. He gave six rules.`,
+`One, closing times. Each state decides when polls close. Historically, Republicans, often self employed or in white collar jobs, voted during the day, and Democrats, many of them factory workers, voted in the evening. So when lines are long at closing time, the parties end up in court, one side trying to keep polls open and the other trying to close them. His point was that each side's position depends on who it thinks is standing in line.`,
+`Two, the process of voting. Do we allow early voting, mail in voting, or same day registration? The easier it is to vote, the more people vote, and that can change the result.`,
+`Three, ballot format. Some ballots list candidates by party, which makes it easy to vote a straight ticket. Many list them by office, which forces you to make a choice in each race. Long ballots with confusing referendums cause voter fatigue, and people skip races.`,
+`Four, voting systems: punch cards, levers, touch screens, paper. In Florida in 2000, seniors who did not punch all the way through left dimpled chads, and the presidency came down to a few hundred votes.`,
+`Five, dates of elections. Local governments often hold elections on a different day from state and federal elections. Turnout is low, but the people who show up care a lot, and the election stays focused on local issues.`,
+`Six, legislative redistricting. States redraw lines after each census every ten years, but more and more states now redraw in the middle of the decade to gain an advantage.`]},
+{t:"Candidate-centered campaigns",p:[
+`Next, the big shift in how campaigns run. Before 1968, campaigns were party centered. Once you won the nomination, the party ran the show: your schedule, your press, a lot of your fundraising. After 1968, campaigns became candidate centered. The candidate builds and runs the organization. He gave five reasons.`,
+`First, electoral reform. Because of primaries, you have to compete for the nomination before the party gets involved, so you have to build your own campaign structure from the start.`,
+`Second, the emergence of independent professionals. Candidates hire their own campaign manager, speechwriters, a scheduler, press staff, and pollsters. These people work for the candidate, and their loyalty is to the candidate, not the party. He reminded the class that this is the kind of job many of them will hold someday.`,
+`Third, new forms of communication. It went from radio to television, and now to social media and phones. It is cheaper than buying TV time, and you get instant feedback on what people like.`,
+`Fourth, the arrival of direct mail and political action committees. In the early 1970s campaigns started sending hundreds of thousands of letters, and anyone who gave once became gold, because they would be asked again and again. That moved to email and online giving; Bernie Sanders raised huge sums online without the establishment. PACs gave groups a legal way to give lump sums.`,
+`Fifth, the proliferation of interest groups and political organizations. There is a group for everything, and groups provide the volunteers, phone banks, literature drops, and events that party machines used to supply.`,
+`This shift creates three sources of tension between a candidate and the party in the general election.`,
+`The first is differences in message. The national party arrives after the primary and thinks it knows better. His example was the 2006 Tennessee Senate race. Bob Corker, the Republican, was ahead of Harold Ford Junior. The Republican National Committee ran an ad mocking Ford that ended with a young white woman saying call me, which many saw as racially charged. Corker had not made the ad and could not legally coordinate with the party, so he had to tell reporters he wished they would stop running it.`,
+`The second is differences in goals. The candidate wants to win their own race. The party wants coattails, using a strong candidate to pull others over the line, for example printing a popular senator's name on literature with the rest of the ticket. But if the party label hurts in your district, you do not want to be tied to it.`,
+`The third is competing alliances. The interest groups and staff who stood with the candidate through the primary stay their closest advisers, and the party wants to be number one. That is also why members bring campaign staff into their congressional offices.`]},
+{t:"Money and campaign finance",p:[
+`Where does the money come from? He listed five sources.`,
+`Individual contributions are the biggest, about sixty percent. There are per election limits, one for the primary and one for the general.`,
+`Political action committees were created in the early 1970s so that group money would be separate and reported. A PAC can give about five thousand dollars per election. His key point is that PAC money mostly buys access, not votes, and it follows power. Groups give mostly to the majority party that controls the committees, and when control flips, the money flips too.`,
+`The parties give limited amounts directly but can spend much more independently.`,
+`Candidates themselves can spend unlimited personal money. Parties recruit wealthy candidates for hard races; think of Michael Bloomberg or Ross Perot.`,
+`And public funding, which is effectively dead. No major candidate has taken it since about 2008, because taking it means accepting spending limits while your opponent raises far more.`,
+`Then reform. The Federal Election Campaign Act of the early 1970s had four parts. Contribution limits on what individuals and PACs can give. Spending limits, which only apply if you take public money, so they no longer matter. Public disclosure, meaning any gift of two hundred fifty dollars or more must be reported. And public funding of presidential campaigns, which still exists in one way: a third party that gets five percent of the national vote and is on the ballot in twenty states can get money after the fact.`,
+`Then the loopholes. The first is independent spending. Groups like super PACs can raise and spend unlimited money as long as they do not coordinate with the candidate. The workaround is that super PACs are often run by the candidate's longtime allies, like Paul Begala with Hillary Clinton, who already know the strategy. The courts treat this spending as free speech.`,
+`The second is issue advocacy ads. A group can coordinate with a campaign as long as its ads never say vote for or vote against a candidate. In theory it is educating voters.`,
+`His summary image is Whac-A-Mole. Every time a new law closes one hole, someone finds another or wins in court, so campaign finance reform keeps coming back.`]},
+{t:"How parties organize Congress",p:[
+`Now parties and government, which he tied to what was happening right after the midterms, as each party picked its leaders.`,
+`He gave three ways parties organize Congress. First, party leaders become the chamber's leaders. Each party meets, in a caucus for House Democrats or a conference for the others, and elects its leaders. The majority's choice becomes Speaker of the House, and the minority's becomes minority leader. It is nearly automatic. Whips tell members the party position, count votes, and apply pressure.`,
+`Second, parties assign members to committees. The two parties negotiate the ratio of seats on each committee, roughly matching their share of the chamber, and each party's leadership decides who sits where. A good committee matters to your career and your district: Agriculture if you represent farmers, Armed Services if you have a base, Energy and Commerce for health care, Ways and Means for taxes, and above all Appropriations, which he called the College of Cardinals because it controls the money. The leader expects loyalty in return.`,
+`Third, the majority party sets the policy agenda. It decides which bills get a vote, which amendments are allowed, and when. If you are in the minority, you can talk on TV as much as you like, but you cannot move anything.`]},
+{t:"How power in the House has swung",p:[
+`The House has swung back and forth between centralized and decentralized power, and he wanted you to know the sequence.`,
+`In the 1880s, Woodrow Wilson, the only political scientist to become president, wrote Congressional Government. He complained that the House was too decentralized: committee chairs ran everything, traded favors, and nobody looked out for the national good. He admired parliamentary systems, where the party manages things centrally.`,
+`About twenty years later it went to the other extreme. Republican Speaker Joe Cannon, the Cannon House Office Building is named for him, centralized nearly all power. He chaired the Rules Committee, appointed every committee and chair, and decided which bills and amendments came up. He was called Czar Cannon. In 1910, dissident Republicans joined Democrats to strip his powers.`,
+`From about 1920 to about 1970, the House was decentralized again under the seniority rule. The longest serving majority member on a committee automatically became chair. You did not need to be smart or loyal, just keep getting reelected.`,
+`That favored the South. In the Solid South, once you were elected you usually stayed for life, while other regions were competitive. So Southern Democrats piled up seniority and took the key chairs. In 1957, thirteen of the nineteen House committee chairs were Southern or border state Democrats. Since most of them supported segregation, they kept civil rights off the agenda or watered bills down.`,
+`His two examples. Graham Barden of North Carolina chaired Education and Labor. He opposed social welfare bills, so he held few hearings, avoided votes, and kept his staff small and chose weak staffers so little could get done. Howard Smith of Virginia chaired the Rules Committee, the gate every bill passes through to the floor, and used it to water down or block bills he disliked. Even in 1969, the three most powerful committees, Appropriations, Ways and Means, and Rules, were chaired by Southerners.`]},
+{t:"The Democratization of the House",p:[
+`In the early 1970s, especially after Watergate, a wave of younger, more progressive Democrats arrived. They found older Southern chairs above them and did not want to wait until they were almost dead to lead a committee. So they changed the Democratic Party's rules, and since Democrats were the majority, that changed how the House worked. He gave four reforms.`,
+`One, committee chairs could be chosen on factors other than seniority. Seniority still mattered, but it was no longer automatic.`,
+`Two, the whole caucus could challenge and remove a chair by secret ballot. Why secret? If the vote were public, a chair who survived would remember who voted against him, and their bills would never move. With a secret ballot, members could promise the chair their support and then vote him out. And they did. F. Edward Hebert of Louisiana, chair of Armed Services, made a Black member and a woman share a single seat and called freshmen boys and girls. The caucus removed him.`,
+`The effect was bigger than one chair. Conservative Southern Democrats now knew they could lose their positions if they kept voting with Republicans, and many became much more willing to vote with their party.`,
+`Three, each member could chair only one subcommittee, and the party created many more subcommittees, about one hundred fifty by the late 1970s. That meant younger members could chair something within a few terms, with its staff, budget, and prestige.`,
+`Four, the power to assign members to committees moved from the Ways and Means Committee to the whole caucus and the Speaker's leadership. That made it more democratic and gave party leaders more power.`,
+`Later example: Henry Waxman of California, with help from Nancy Pelosi, used these rules to oust John Dingell of Michigan as chair of Energy and Commerce.`,
+`The drawback is that decentralizing slows decisions. When Bill Clinton tried health care reform in 1993 and 1994, dozens of committees and subcommittees wanted a piece and pulled in different directions, and the process was secretive. It collapsed, and that helped Republicans win in 1994.`]},
+{t:"The Gingrich Revolution and after",p:[
+`Republicans had been in the House minority since the 1950s. Newt Gingrich spent the 1980s telling them they were too happy to go along with Democrats, so nobody could tell them apart. He pushed tax cuts, spending cuts, and a stronger military, and made Republicans the party of new ideas. He used the new C-SPAN cameras to blast Democrats in speeches to an empty chamber, and he brought ethics charges that led Speaker Jim Wright to resign.`,
+`In 1994, every Republican House candidate ran on the Contract with America, a list of popular promises like a balanced budget, welfare reform, the death penalty, and term limits. Republicans won the House for the first time in forty years, and Gingrich became Speaker with huge credibility.`,
+`Where Democrats had decentralized, Gingrich centralized. His reforms: the Speaker chose committee chairs regardless of seniority, often rewarding loyal senior members but putting a close friend, Bob Livingston, in charge of Appropriations. A six year term limit on committee chairs, with time as chair and as ranking member counted together. That still applies to House Republicans; Democrats have no limit. An eight year limit on the Speaker, later repealed when Denny Hastert got close to it. Committee chairs could appoint subcommittee chairs, who were expected to be loyal. And committee staff was cut by one third, the Barden idea that fewer staff means less gets done.`,
+`It worked in the House: nearly every Republican backed each Contract item. But the Senate never signed the Contract. The closest call was the balanced budget amendment, which fell one vote short, sixty six of sixty seven, when Senator Mark Hatfield voted no.`,
+`After Gingrich, Nancy Pelosi let the Democratic caucus choose chairs again, mostly the most senior members, but she expected loyalty and fundraising.`,
+`The textbook calls the reason for stronger leaders conditional party government. When a party's voters back home become alike, and very different from the other party's voters, its members in Congress agree more and are willing to hand their leaders more power to pass the shared agenda.`,
+`The recent counterexample is the Freedom Caucus. With a tiny Republican majority in 2023, about thirty hard liners from safe seats could block bills, and they removed Speaker Kevin McCarthy through a motion to vacate, the first time a Speaker was ever ousted. The professor's lesson: a narrow majority lets a faction blackmail the leader, while a large majority protects the leader.`]},
+{t:"The Senate changes",p:[
+`The Senate works differently. Senators serve six years instead of two, there are only a hundred of them, and they get more continuity and prestige. No senator resigns to run for the House.`,
+`In the 1950s the Senate was a club, almost a fraternity. Democrats and Republicans were friends who socialized. Staff was small, so a new senator learned from the senior member next to him, like an apprentice. The focus was constituent service, bringing home the bacon for your state. You advanced by seniority.`,
+`In the early 1960s the political environment changed, and he gave three causes.`,
+`First, new issues: civil rights, the environment after Rachel Carson's Silent Spring, consumer rights with Ralph Nader, Vietnam, and women's issues.`,
+`Second, new interest groups. Talk is cheap, so people organized around those issues. The groups researched problems, wrote solutions, and looked for a champion to introduce their bills. They preferred senators, who stay six years and are better known.`,
+`Third, television. Network news grew longer and needed spokespeople, and it favored senators.`,
+`The effects: more committees and subcommittee chairs, so almost every majority senator chairs something; a focus on broad national issues instead of local ones; more individualism, as senators became media figures building careers; and much more use of the filibuster to grab attention. His example was Senator Al D'Amato of New York, behind in the polls, filibustering for hours over road money.`,
+`The filibuster is extended debate to block a bill. It once took sixty seven votes to end and now takes sixty. Today the mere threat blocks a bill, so major legislation needs sixty votes. The exceptions are budget reconciliation, most nominations since Democrats changed the rule in 2013, and Supreme Court nominees since Republicans changed it in 2017.`,
+`Senate Republicans have their own term limits: six years as chair plus six as ranking member, twelve years in all, with the party leader exempt.`]},
+{t:"How leaders keep members in line",p:[
+`How do leaders get members to vote with the party? Carrots work better than sticks, because punishment can backfire.`,
+`Two stick stories. Phil Gramm was a conservative Texas Democrat on the House Budget Committee who leaked the Democrats' budget plans to the Reagan side. Democrats took away his Budget seat. He resigned, ran in the special election as a Republican, won easily, and Republicans put him right back on Budget.`,
+`Jim Jeffords was a liberal Vermont Republican in a fifty fifty Senate in 2001. His party snubbed him, even leaving him out of the signing ceremony for an education bill he wrote. He left the party, and control of the Senate flipped to Democrats without an election. Lesson: before you punish someone, know what it will cost.`,
+`The professor's four carrots. One, award, deny, or take away committee membership, such as the committee that matters back home. Two, committee and subcommittee chairs. Arlen Specter kept the Judiciary chair only after promising not to block conservative judges or pro-life bills. Three, offer or refuse campaign assistance: money, a leader's name on a fundraising letter, appearances, even holding a committee field hearing in a member's state for publicity. Four, constituent legislation and appointments: choosing a member's amendment, or giving the identical one to someone else so they get the credit.`,
+`Next, three kinds of issues where parties are most unified. Organizational and procedural issues, like electing the Speaker or dividing committee seats. Presidential initiatives, where the president's party rallies to him and the other party unites against him. And core party issues, the ones that define being a Democrat, like social welfare, or a Republican, like lower taxes and less regulation.`,
+`Then five conditions that make a party more unified. Party polarization, a real gap between the parties so the label means something. Greater interparty competition, a narrow margin so the majority cannot spare two or three votes and settles disputes in advance. Centralized leadership authority. Party patronage, things leaders can hand out, like creating an extra seat on Agriculture for a member who needs it. And the styles of individual leaders. His example was Tom DeLay, the Republican whip, who was not liked but was reelected because he was willing to be the enforcer and followed through on paybacks.`,
+`From the textbook: a party vote is a roll call where most Democrats oppose most Republicans, and these have soared, to about three quarters of House votes. A party unity score is how often a member votes with their party on those votes. The conservative coalition was Southern Democrats voting with Republicans against civil rights and labor bills, which faded after the Voting Rights Act. The textbook's bottom line: party is the single best predictor of how a legislator votes, but American parties are still less unified than parliamentary ones, because losing a vote does not topple the government.`]},
+{t:"The president as party leader and the agencies",p:[
+`The president is the leader of his party. He effectively chooses the chair of the national committee, because the national committee's job is to support its president. He has two party functions.`,
+`One, chief campaigner. He commands media attention wherever he goes and is expected to raise a lot of money for the party. He can also recruit or discourage candidates.`,
+`Two, head of the ticket. Whether or not his name is on the ballot, how voters see the president affects every candidate in his party. That is the coattails effect. A popular president pulls candidates over the line, and an unpopular one drags them down, which is why the president's party almost always loses seats in the midterm.`,
+`Then his explanation of why presidents are frustrated with the bureaucracy. They run with a list of ten things and are lucky to get one done. He gave four limits.`,
+`One, constituency pressure, which he drew as spokes in a wheel. The agency head, say a cabinet secretary, sits at the hub. White House staff demand results. The law requires certain steps and money. Congress holds the budget and oversight hearings. Career staff say we tried this thirty times and it never works. The media and interest groups push from other directions. So things move slowly or not at all, and the president blames or fires the appointee, and the next one faces the same pressures.`,
+`Two, protection by the legislature. Congress gives some officials terms longer than a president's, like the FBI director's ten year term, so they cannot simply be fired and can provide independent oversight.`,
+`Three, legislatures can require shared power, such as commissions with seats split between the parties and between the president and Congress. Examples are the Federal Election Commission and the Civil Rights Commission.`,
+`Four, term limits. A president gets at most eight years. Agencies must follow required steps for new rules, like public comment periods, and career staff who dislike a rule can slow roll it until the next administration takes over.`]},
+{t:"The courts",p:[
+`Courts are always controversial, because federal judges serve for life, so presidents treat appointments as a top priority, and the Senate confirms them. Nominees used to be in their late fifties or sixties; now presidents look for people in their forties who will serve for decades.`,
+`His key point: we call them Democratic or Republican judges, but they would say they do not represent a party. They have a judicial philosophy. Conservatives tend toward constructionism, reading the Constitution narrowly and leaving everything else to Congress. Progressives tend toward activism, a living, breathing document read broadly. Philosophy usually lines up with the party that appointed them.`,
+`The party plays a central role in three steps. First, identify candidates. In 2016, Trump, then seen as a populist rather than a conservative, suggested his own sister, a liberal, as an example nominee. Republicans were alarmed and the Federalist Society gave him a list of about twenty conservative names, and he agreed to choose from it.`,
+`Second, vet them. Investigators go back as far as they can: what you said to classmates, what you wrote in law journals, how you reasoned in past decisions, which groups and friends you have. One mistake can last a generation.`,
+`Third, get them confirmed through the Senate.`,
+`The vetting mistake is David Souter. George H. W. Bush wanted a conservative who had little paper trail, so Democrats could not attack him. Senator Warren Rudman vouched that Souter was a safe conservative. But if no one can find anything, neither can you. Souter turned out to be a moderate who sided with the liberal justices, and Bush later called him his biggest mistake.`,
+`The other story is Robert Bork in the late 1980s, a brilliant and openly conservative nominee who answered senators' questions in detail. That gave opponents ammunition, and he was defeated. To be Borked is now a verb. Since then, nominees avoid answering by saying the issue might come before them.`]},
+{t:"Coalition-altering issues",p:[
+`Now the last unit, party polarization, which explains how we got to today.`,
+`The party system of 1932 to 1968 was dominated by Democrats. 1968 was important but not a realigning election, because Republicans won the presidency five of six times through 1988 yet did not take Congress. There was no unified control. Instead there was a secular realignment, a gradual change in voting patterns among certain groups.`,
+`What drove it were coalition altering issues, and he gave four characteristics. One, the conflict is broad and deep: many people care, and they care strongly. Two, it stays on the political agenda for a relatively long time, across several elections, even if under different names, like race riots, then affirmative action, then busing. Watergate and January sixth do not count; attention moved on within months. Three, it has the capacity to provoke resistance: there are two real sides. Something like child abuse has only one side, so it cannot reshuffle parties. Four, it cuts across existing party lines, so some Democrats agree with Republicans on it and vice versa.`,
+`Three issues fit. National security: after World War Two both parties shared an internationalist view, building the UN, the World Bank, and the IMF, with Truman's Marshall Plan and Korea, and JFK even ran as tougher on defense than Nixon. Vietnam broke that consensus. America went from sixteen thousand advisers to half a million troops, about fifty thousand died, and the draft made it personal. Democrats split into doves, who wanted to pull back, and hawks, who wanted a muscular foreign policy. That split carried into later fights over Angola, Nicaragua, and El Salvador.`,
+`Race: Democrats avoided civil rights for decades because they needed the South. The 1957 Civil Rights Act was watered down; the 1964 Act ended legal discrimination. Barry Goldwater, the Republican nominee, opposed it, and five Deep South states voted for him. Republicans then used a Southern strategy: support desegregation, but go slow on controversial remedies. And the remedies divided even Democratic strongholds. Court ordered busing caused riots in Boston, and affirmative action quotas were controversial, while outreach was not.`,
+`Social issues: the term comes from Richard Scammon and Ben Wattenberg's book The Real Majority in 1970. They were Democrats, writing to warn their own party. Social issues are emotional, non economic, moral, with no middle ground. Average voters were on one side and many Democratic elites on the other, on crime and the death penalty, law and order after the Miranda ruling, school prayer, pornography, and later abortion. Their advice was to find some middle ground or lose voters to the Republicans.`,
+`Democrats lost the most because they were the big catch all party, with fifty five to sixty percent of voters. A bigger, more diverse party has more to split.`]},
+{t:"The four groups that shifted",p:[
+`These issues changed the voting behavior of four groups, and each has a label you should know.`,
+`Southern whites are a realigning group. In 1952 they were seventy six percent Democratic and eighteen percent Republican. By 1988 Republicans led fifty one to forty one, and now far more. Among conservative Southern whites, half still called themselves Democrats in 1972; by the early 1980s it was twenty nine percent. In the 1950s they were about one in four Democratic presidential votes; by 2000 they were sixteen percent. The South went from the core of the Democratic coalition to a core Republican constituency.`,
+`Black voters are also a realigning group, but the boost kind. They were already Democratic. Remember that a realignment does not have to switch power; like 1896 for Republicans, it can give a party a shot of strength. Black voters went from about sixty percent Democratic to about ninety. Black Republican identification fell from around thirty percent to under ten. Their share of the Democratic presidential coalition went from about six percent in 1960 to nineteen percent in 2000, helped by voting rights. Goldwater and the Southern strategy pushed them away from Republicans.`,
+`Catholics are a de-aligning group. In the early 1950s, about sixty eight percent were Democrats. Today they are roughly evenly split, about forty seven to forty six. They moved away from Democrats but did not become Republican, so they swing, and because they are a large group they often decide who wins the presidency. Two reasons. Rising socioeconomic status: the children and grandchildren of New Deal immigrants assimilated, got better educations and jobs, and now think like the haves rather than the have nots. And social issues that went against Catholic teaching, especially abortion. Once Democrats became the pro-choice party, practicing pro-life Catholics felt pulled to Republicans.`,
+`White evangelicals are an emerging group. For about forty years, after Prohibition and the Scopes trial, they were not active as an organized political group, and many were nominal Democrats in the South and Midwest. In the 1970s they saw society changing, with abortion, gay rights, pornography, divorce, and more births outside marriage, and they reentered politics. They backed Jimmy Carter in 1976 because he said he was born again and would never lie. But he governed as a social progressive, and they felt like a jilted spouse. The Moral Majority, about fifty thousand pastors, registered about a million voters. Reagan embraced them with a 1980 platform that was pro-life, supported aid for local schools, a precursor to vouchers, and opposed the Equal Rights Amendment. Reagan won about sixty to sixty five percent of them, George W. Bush about seventy percent or more, and Trump about eighty. Today they are about thirty eight percent of all Republicans.`,
+`One more idea: registration lags voting. Parents became Reagan Democrats, voting Republican while staying registered Democrats. Their children registered as Republicans.`]},
+{t:"Polarization and competition",p:[
+`The second result of these issues is increased party polarization, with three causes.`,
+`First, party realignment, or sorting. People increasingly joined the party that matched their ideology. In the early 1970s Democrats won about half of the conservative congressional districts; twenty years later, about fifteen percent. In the late 1970s about eleven of forty two Senate Republicans were moderate or liberal; today there are about two, Murkowski and Collins. Those moderates used to be a bridge for deals between the parties. With the bridge gone, it is harder to compromise.`,
+`Second, demographic changes. Americans became more mobile. Whites moved to the suburbs, and cities became mostly non white and poorer. Districts became more homogeneous, and voters in them made different demands. Cities went Democratic and suburbs leaned Republican.`,
+`Third, redistricting. We have become very good at drawing lines. His example: Republicans worked with Democrats to create majority Black districts. That elected more Black members of Congress, but it made the surrounding districts whiter and more conservative, and Republicans won them, which helped them take the House in the 1990s. In a safe, one sided district, the primary is the only real race, so more extreme candidates can win and never need to move to the center.`,
+`The third result is greater electoral competition. One region, the Solid South, had been so one sided that it distorted national politics. Breaking it up made the whole country more competitive, and party control now alternates.`]},
+{t:"Divided government",p:[
+`Divided government means one party holds the presidency and the other holds at least one chamber of Congress. Unified government means one party holds all three. From the early 1800s, government was unified about two thirds of the time. Divided government became common from the 1960s on.`,
+`His key point: voters did not choose divided government on purpose as a check and balance. It sounds logical academically, but people who vote for a president usually vote for his party. It came from split ticket voting, which peaked around twenty six percent in the 1970s and 80s and is now in single digits. He gave four factors.`,
+`One, ideology. Voters started matching their own views to candidates while the parties were still mixed. A Democrat who preferred Nixon voted for him but kept voting Democratic for Congress.`,
+`Two, lack of electoral competition. Many incumbents had no real challenger, so voters picked the incumbent even if he was from the other party.`,
+`Three, the rise of candidate centered politicians. Candidates running in the other party's territory moved to the center and played down their label, like a Mississippi Democrat who opposes gun control, so crossing over felt safe.`,
+`Four, ballot mechanisms. Most states dropped the single straight ticket box. When you have to vote office by office, there are more chances to split, for example voting for someone you know personally.`,
+`The modern pattern: a new president gets unified government for two years and then loses a chamber at the midterm. Clinton lost the House in 1994, Bush in 2002 and 2006, Obama in 2010, Trump in 2018, Biden in 2022. With split ticket voting so low, divided government now comes mostly from the midterm swing and redistricting.`]},
+{t:"Interest groups",p:[
+`The final class was on interest groups. His slide lists six roles they play.`,
+`One, identify and educate about issues. Groups put issues on the agenda and inform legislators and the public.`,
+`Two, provide solutions. Groups research problems and write proposals. He said most solutions that end up in laws start with outside groups, not with Congress.`,
+`Three, political support: endorsements, volunteers, phone banks, and events, the ground game parties used to supply.`,
+`Four, campaign funds, through PACs and super PACs, which mostly buy access.`,
+`Five, serve as a resource, with information and data for legislators, staff, and agencies.`,
+`Six, job opportunities. Thousands of groups in Washington and state capitals hire people to represent them.`,
+`He also explained how groups work. A group needs a champion, a legislator who introduces and pushes its bill, ideally a senator, who stays six years and gets more attention. He used his own work as an example: years of lobbying for better pediatric lab test standards, winning committee report language five times. Report language is a real win, since most issues never get it, but without money attached the agency does nothing.`]},
+{t:"Key people and terms",p:[
+`Multiple choice questions often hang on a name or a term, so here is a run through the ones most likely to show up. For each, try to say what it is before I explain it.`,
+`Woodrow Wilson. The only political scientist to become president. In the 1880s his book Congressional Government complained that Congress was too decentralized, run by committee chairs, with no one looking out for the national interest.`,
+`Joe Cannon. The Republican Speaker in the early 1900s who centralized power. He chaired the Rules Committee and picked every committee and chair, which earned him the nickname Czar. Members of his own party joined Democrats in 1910 to take his power away.`,
+`The seniority rule. From about 1920 to 1970, the longest serving majority member on a committee became its chair automatically. It rewarded long service, not loyalty or skill, and it handed power to Southern Democrats from safe seats.`,
+`Graham Barden and Howard Smith. Two Southern Democratic chairs who used their power to block legislation. Barden, on Education and Labor, held few hearings and kept a small, weak staff. Smith, on the Rules Committee, watered down bills or kept them off the floor.`,
+`F. Edward Hebert. The Louisiana Democrat who chaired Armed Services and was removed by the Democratic caucus in the 1970s after mistreating women, Black members, and freshmen. He is the example of the secret ballot reform at work.`,
+`Henry Waxman and John Dingell. Waxman, a California Democrat, used the 1970s rules to replace Dingell, a long serving Michigan Democrat, as chair of Energy and Commerce.`,
+`Newt Gingrich. The Georgia Republican who pushed his party to stand apart from Democrats, used C-SPAN speeches, helped bring down Speaker Jim Wright, led the Contract with America, and became Speaker in 1995 with centralized power.`,
+`The Contract with America. The 1994 list of popular Republican promises every House candidate ran on, including a balanced budget, welfare reform, the death penalty, and term limits. It passed the House but stalled in the Senate.`,
+`Mark Hatfield. The Republican senator whose vote against the balanced budget amendment left it one short, at sixty six of sixty seven.`,
+`Denny Hastert. Gingrich's successor as Speaker. When he approached the eight year limit on Speakers, Republicans repealed it.`,
+`Conditional party government. The theory that members give their leaders more power when their party's voters are alike and very different from the other party's voters.`,
+`The Freedom Caucus and the motion to vacate. About thirty hard line House Republicans who, with a tiny majority in 2023, removed Speaker Kevin McCarthy, the first Speaker ever ousted.`,
+`Phil Gramm. The Texas Democrat who leaked budget plans to Republicans, lost his Budget Committee seat, switched parties, won reelection, and got back on the Budget Committee. The lesson is that punishment can backfire.`,
+`Jim Jeffords. The Vermont Republican who left his party in 2001 after being snubbed, flipping control of a fifty fifty Senate to the Democrats.`,
+`Arlen Specter. The Pennsylvania Republican who kept the Judiciary chairmanship only after promising not to block conservative judges or pro-life bills, an example of using a chairmanship as a carrot.`,
+`Tom DeLay. The Republican whip who was disliked but effective because he was willing to punish members and follow through. He illustrates the style of individual leaders as a condition for party unity.`,
+`Rachel Carson and Ralph Nader. Carson's book Silent Spring made the environment a new issue in the 1960s, and Nader made consumer safety one. Both show how new issues changed the Senate.`,
+`David Souter and Robert Bork. Souter was the George H. W. Bush nominee who turned out moderate, the vetting mistake. Bork was the openly conservative nominee defeated in the late 1980s, which is why nominees now avoid answering questions.`,
+`Richard Scammon and Ben Wattenberg. Two Democrats whose 1970 book The Real Majority defined social issues and warned their party it was out of step with average voters.`,
+`Barry Goldwater. The 1964 Republican nominee, the first clearly conservative modern nominee, who opposed the Civil Rights Act and won five Deep South states.`,
+`The Southern strategy. The Republican approach under Nixon of supporting desegregation in principle while going slow on controversial remedies, to win Southern whites.`,
+`The Moral Majority. A late 1970s organization of about fifty thousand pastors that registered about a million voters and helped make white evangelicals a Republican group.`,
+`Reagan Democrats. Voters who voted for Reagan but stayed registered Democrats. Their children tended to register Republican, showing that registration lags voting.`,
+`Split ticket voting. Voting for different parties for different offices. It peaked around twenty six percent in the 1970s and 80s and produced divided government.`,
+`Report language. Wording in a committee report urging an agency to act. It is a real win for an interest group, but without money attached, the agency usually does nothing.`]},
+{t:"Practice short answers",p:[
+`Now some practice short answer questions in the style he uses. After each question, pause the player if you need to and answer out loud or on paper. Then listen to the model answer. Remember to identify and describe.`,
+`Question one. Identify and describe four of the factors that contributed to the shift from party centered to candidate centered campaigns. Pause now if you want to try it.`,
+`Model answer. Electoral reform: primaries force candidates to build their own organizations before the party is involved. Emergence of independent professionals: candidates hire their own managers, speechwriters, and pollsters, who are loyal to the candidate. New forms of communication: TV, then social media and phones let candidates reach voters directly and cheaply. Direct mail and PACs: candidates raise their own money through mass mailings, later email, and group contributions. Proliferation of interest groups: groups provide volunteers and ground support the party used to supply. Any four, each with a sentence, earns full credit.`,
+`Question two. Identify and describe three sources of tension between candidates and their party during the general election.`,
+`Model answer. Differences in message: the national party may run ads or push themes that clash with the candidate's own strategy, as with the RNC ad in the 2006 Tennessee Senate race that Bob Corker asked them to stop. Differences in goals: the candidate wants to win their own race, while the party wants coattails for the whole ticket, even when the party label is a liability in the candidate's district. Competing alliances: the interest groups and staff who supported the candidate in the primary remain the closest advisers, and the party wants to be the main adviser.`,
+`Question three. Identify and describe four changes the House Democrats made to their rules in the early 1970s.`,
+`Model answer. Committee chairs could be selected using factors other than seniority, so long service no longer guaranteed a chair. The caucus could challenge and remove chairs by secret ballot, so members could vote against a chair without fear of retaliation, as happened to F. Edward Hebert. Members were limited to one subcommittee chair, and many subcommittees were created, opening leadership posts to younger members. And committee assignments were moved from the Ways and Means Committee to the caucus and the Speaker, making the process more democratic and strengthening party leaders.`,
+`Question four. Identify four changes Republicans made when they took the House in 1995.`,
+`Model answer. The Speaker could pick committee chairs regardless of seniority. Committee chairs were limited to six years, counting time as ranking member. The Speaker was limited to eight years, though that was later repealed. Committee chairs gained the power to appoint subcommittee chairs. Committee staff was cut by one third. Any four.`,
+`Question five. Identify the three changes in the political environment that transformed the Senate in the 1960s, and describe two effects.`,
+`Model answer. New issues, like civil rights, the environment, consumer rights, Vietnam, and women's issues. New interest groups organized around those issues, looking for senators to champion them. Television, which needed spokespeople and favored senators. Effects include more committees and subcommittee chairs, a focus on broader national issues, more individualistic senators who used the media to build careers, and much more use of the filibuster.`,
+`Question six. Identify and describe the four methods, or carrots, party leaders use to persuade legislators.`,
+`Model answer. Committee membership: leaders can award, deny, or take away seats on committees that matter to a member's district. Committee and subcommittee chairs: leaders can grant or withhold chairs, as with Arlen Specter at Judiciary. Campaign assistance: money, fundraising letters, appearances, and field hearings in the member's state. Constituent legislation and appointments: leaders can choose to advance a member's bill or amendment, or give the credit to someone else.`,
+`Question seven. Identify and describe the five conditions that help unify a party in Congress.`,
+`Model answer. Party polarization: a real gap between the parties makes the label meaningful, so members follow leaders. Greater interparty competition: with a narrow margin, the majority cannot afford defections and works out disagreements in advance. Centralized leadership authority: leaders have the rules and power to make deals and enforce the party line. Party patronage: leaders have rewards to hand out. Styles of individual leaders: some leaders, like Tom DeLay, are willing to punish and follow through, so members fall in line.`,
+`Question eight. Identify and describe four limits on a president's or party's influence over executive agencies.`,
+`Model answer. Constituency pressure: agency heads are pulled by White House staff, laws, Congress, career staff, the media, and interest groups, the spokes in a wheel, so they cannot simply follow orders. Protection by the legislature: Congress gives some officials terms longer than a president's, like the FBI director's ten years. Shared power: Congress requires bipartisan commissions, like the Federal Election Commission. Term limits: presidents serve at most eight years, so career staff can slow walk rules they dislike.`,
+`Question nine. Identify and describe the four groups whose voting behavior changed because of coalition altering issues, and give each its label.`,
+`Model answer. Southern whites, realigning: from overwhelmingly Democratic to overwhelmingly Republican because of race, national security, and social issues. Black voters, realigning in the boost sense: already Democratic, they became about ninety percent Democratic after the Civil Rights Act and the Southern strategy. Catholics, de-aligning: from about two thirds Democratic to evenly split, due to rising socioeconomic status and social issues like abortion. White evangelicals, emerging: politically inactive for decades, they organized in the 1970s over social issues and became the core of the Republican coalition.`,
+`Question ten. Define divided government and identify four factors that contributed to it.`,
+`Model answer. Divided government is when one party controls the presidency and the other controls at least one chamber of Congress. It came mainly from split ticket voting, driven by ideology, as voters matched views to candidates while parties were mixed; lack of electoral competition, with unchallenged incumbents; candidate centered politicians who ran toward the center and downplayed party; and ballot mechanisms that removed the straight ticket option.`]},
+{t:"Essay walkthroughs",p:[
+`The essay is worth the most, and it usually has three parts. Here are model outlines for the most likely topics. In bullet form, each part should define, list, and give an example.`,
+`Essay topic one. Describe how the distribution of power in the House of Representatives has changed over time, explain why party leaders became stronger, and give an example of the limits on that power.`,
+`Part one, the history. Start with the 1880s, when Woodrow Wilson described a decentralized House run by committee chairs. Then the early 1900s, when Speaker Joe Cannon centralized power until the 1910 revolt. Then about 1920 to 1970, the seniority system, which handed chairs to Southern Democrats like Howard Smith and Graham Barden, who blocked civil rights. Then the 1970s Democratic reforms: chairs not chosen by seniority alone, secret ballot removal, one subcommittee chair each, and committee assignments moved to the caucus and Speaker. Then 1995, when Gingrich centralized power with chairs chosen regardless of seniority, six year chair limits, and staff cuts.`,
+`Part two, why leaders got stronger. Use conditional party government: as Southern conservatives left the Democratic Party and Republicans became more uniformly conservative, each party's members agreed more, so they gave their leaders more power. Add the five conditions: polarization, close competition, centralized authority, patronage, and leader style.`,
+`Part three, the limits. Use the Freedom Caucus removing Speaker McCarthy with a narrow majority, Phil Gramm switching parties after being punished, or Jim Jeffords flipping the Senate. Point out that separation of powers means members can defy leaders without bringing down the government.`,
+`Essay topic two. Define a coalition altering issue, identify the three issues that reshaped American politics after 1968, and explain how they changed the parties.`,
+`Part one: define it with the four characteristics. The conflict is broad and deep, it stays on the agenda a long time, it can provoke resistance, and it cuts across existing party lines. Mention that this produced a secular realignment rather than a realigning election, since 1968 brought no unified control.`,
+`Part two: the three issues. National security, where Vietnam split Democrats into doves and hawks. Race, from the 1964 Civil Rights Act, Goldwater, and the Southern strategy to busing and quotas. Social issues, from The Real Majority, like crime, school prayer, and abortion.`,
+`Part three: the effects. New voting behavior among the four groups with their labels, increased polarization from sorting, demographic change, and redistricting, and greater electoral competition once the Solid South broke up. Note that Democrats lost the most because they were the larger, more diverse party.`,
+`Essay topic three. Explain why American campaigns became candidate centered, describe the tensions that creates with parties, and explain the role of money and its regulation.`,
+`Part one: the five causes, each with a sentence. Part two: the three tensions with the Corker example. Part three: the five money sources, the four FECA reforms, and the two big loopholes, ending with the Whac-A-Mole point that reform keeps getting outrun.`,
+`Essay topic four. Explain the president's role as party leader and the limits on presidential influence in government.`,
+`Part one: the two roles, chief campaigner and head of the ticket, with coattails and midterm losses. Part two: the four limits on influence over agencies, with the spokes in a wheel example. Part three: the courts, judicial philosophy, the three steps of selection, and Souter as the vetting mistake.`,
+`A final tip: if you are short on time, write the list first, then go back and add one descriptive sentence to each item. A complete list with short descriptions usually earns more points than a long description of only one or two items.`]},
+{t:"Final rapid review",p:[
+`Let's finish with a rapid run through the lists. Try saying each item before I do.`,
+`Six rules of the game: closing times, process of voting, ballot format, voting systems, dates of elections, redistricting.`,
+`Five causes of candidate centered campaigns: electoral reform, independent professionals, new communication, direct mail and PACs, interest group proliferation.`,
+`Three candidate party tensions: message, goals, competing alliances.`,
+`Five money sources: individuals, PACs, parties, candidates, public funding. Four FECA parts: contribution limits, spending limits, disclosure, public funding. Two main loopholes: independent spending and issue advocacy ads.`,
+`Three ways parties organize Congress: leaders, committee assignments, agenda. Four 1970s reforms: chairs beyond seniority, secret ballot removal, one subcommittee chair each, assignments moved from Ways and Means. Five Gingrich reforms: chairs regardless of seniority, six year chair limits, eight year Speaker limit, chairs pick subcommittee chairs, staff cut by a third.`,
+`Senate changes, three causes: new issues, interest groups, TV. Five effects: more committees, broader issues, individualism, media careers, more filibusters.`,
+`Four carrots: committee membership, chairs, campaign help, constituent legislation and appointments. Three unifying issues: procedural, presidential initiatives, core party issues. Five unifying conditions: polarization, competition, centralized leadership, patronage, leader style.`,
+`President's two roles: chief campaigner, head of the ticket. Four limits on agencies: constituency pressure, legislative protection, shared power, term limits. Three steps for judges: identify, vet, confirm.`,
+`Four characteristics of coalition altering issues: broad and deep, long lasting, provokes resistance, cuts across party lines. Three issues: national security, race, social issues. Four groups: Southern whites realigning, Black voters realigning, Catholics de-aligning, white evangelicals emerging. Three causes of polarization: realignment, demographics, redistricting. Four causes of divided government: ideology, lack of competition, candidate centered politicians, ballot mechanisms. Six interest group roles: educate, solutions, support, funds, resource, jobs.`,
+`For the essay, structure each part the same way: define the idea, list the items, and give one example for each. Likely topics are how power in the House shifted from Cannon to Gingrich, what coalition altering issues are and how they changed the parties, and why campaigns became candidate centered.`,
+`That's the full review. Get some sleep, and good luck on the final.`]}
+]}
+};
+EP.mid.secs.splice(EP.mid.secs.length-1,0,...["Key people and terms","Practice short answers","Essay walkthroughs"].map(t=>EP.full.secs.find(s=>s.t===t)));
+const $=id=>document.getElementById(id);
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const syn=window.speechSynthesis;
+let ep=LS.get('psc2219pod:ep')||'quick', S=[], i=0, playing=false, tok=0, voices=[];
+function build(){
+  S=[];const e=EP[ep];
+  e.secs.forEach((s,ci)=>s.p.forEach((p,pi)=>(p.match(/[^.!?]+[.!?]+["']?\s*|[^.!?]+$/g)||[p]).forEach(t=>{t=t.trim();if(t)S.push({c:ci,p:pi,t,w:t.split(/\s+/).length})})));
+  let cum=0;S.forEach(s=>{s.at=cum;cum+=s.w});S.total=cum;
+  $('tabs').innerHTML=Object.keys(EP).map(k=>`<button data-k="${k}" aria-pressed="${k===ep}">${EP[k].name}</button>`).join('');
+  $('chaps').innerHTML=e.secs.map((s,ci)=>`<li><button data-c="${ci}">${ci+1}. ${s.t}</button></li>`).join('');
+  let h='',last='';
+  e.secs.forEach((s,ci)=>{h+=`<h3>${ci+1}. ${s.t}</h3>`;s.p.forEach((p,pi)=>{h+='<p>'+S.map((x,n)=>x.c===ci&&x.p===pi?`<span data-n="${n}">${x.t} </span>`:'').join('')+'</p>'})});
+  $('tx').innerHTML=h;
+  const saved=LS.get('psc2219pod:pos:'+ep);i=saved&&saved.i<S.length?saved.i:0;
+  show(false);
+}
+function fmt(m){m=Math.max(0,Math.round(m));return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}
+function rate(){return parseFloat($('rate').value)||1}
+function show(scroll){
+  const s=S[i];if(!s)return;const e=EP[ep];
+  $('chap').textContent=`Chapter ${s.c+1} of ${e.secs.length} · ${e.secs[s.c].t}`;
+  $('line').textContent=s.t;
+  const wpm=165*rate();
+  $('fill').style.width=(s.at/S.total*100)+'%';
+  $('el').textContent=fmt(s.at/wpm*60);$('tot').textContent=fmt(S.total/wpm*60);
+  document.querySelectorAll('.tx span.cur').forEach(x=>x.classList.remove('cur'));
+  const sp=document.querySelector(`.tx span[data-n="${i}"]`);if(sp){sp.classList.add('cur');if(scroll)sp.scrollIntoView({block:'center',behavior:'smooth'})}
+  document.querySelectorAll('.chaps button').forEach(b=>b.classList.toggle('on',+b.dataset.c===s.c));
+  LS.set('psc2219pod:pos:'+ep,{i});
+}
+function speak(){
+  if(!syn){$('msg').textContent='This browser has no built-in voice. Try Chrome, Safari or Edge.';return}
+  const my=++tok;syn.cancel();
+  if(i>=S.length){stop();i=0;show(false);return}
+  const u=new SpeechSynthesisUtterance(S[i].t);u.rate=rate();
+  const v=voices.find(v=>v.name===$('voice').value);if(v)u.voice=v;
+  u.onend=()=>{if(my!==tok||!playing)return;i++;if(i>=S.length){stop();i=0;LS.set('psc2219pod:pos:'+ep,{i:0});$('msg').textContent='Episode finished.';return}show(true);speak()};
+  u.onerror=e=>{if(my!==tok)return;if(e.error!=='interrupted'&&e.error!=='canceled'){$('msg').textContent='The voice stopped: '+e.error+'. Press play to continue.';stop()}};
+  syn.speak(u);
+}
+function play(){playing=true;$('play').textContent='❚❚';$('play').setAttribute('aria-label','Pause');show(true);speak()}
+function stop(){playing=false;tok++;if(syn)syn.cancel();$('play').textContent='▶';$('play').setAttribute('aria-label','Play')}
+function jump(n){i=Math.max(0,Math.min(S.length-1,n));show(true);if(playing)speak()}
+function chapStart(c){return S.findIndex(s=>s.c===c)}
+function loadVoices(){
+  if(!syn)return;voices=syn.getVoices().filter(v=>/^en/i.test(v.lang));
+  const keep=LS.get('psc2219pod:voice');
+  $('voice').innerHTML=voices.map(v=>`<option${v.name===keep?' selected':''}>${v.name.replace(/[<>&]/g,'')}</option>`).join('')||'<option>Default</option>';
+}
+$('play').onclick=()=>playing?stop():play();
+$('back').onclick=()=>jump(i-1);$('fwd').onclick=()=>jump(i+1);
+$('prevc').onclick=()=>{const c=S[i].c;const st=chapStart(c);jump(i>st?st:chapStart(Math.max(0,c-1)))};
+$('nextc').onclick=()=>{const c=S[i].c;if(c<EP[ep].secs.length-1)jump(chapStart(c+1))};
+$('rate').onchange=()=>{LS.set('psc2219pod:rate',$('rate').value);show(false);if(playing)speak()};
+$('voice').onchange=()=>{LS.set('psc2219pod:voice',$('voice').value);if(playing)speak()};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.k===ep)return;stop();ep=b.dataset.k;LS.set('psc2219pod:ep',ep);build()};
+$('chaps').onclick=e=>{const b=e.target.closest('button');if(b)jump(chapStart(+b.dataset.c))};
+$('tx').onclick=e=>{const s=e.target.closest('span[data-n]');if(s)jump(+s.dataset.n)};
+$('bar').onclick=e=>{const r=$('bar').getBoundingClientRect();const w=(e.clientX-r.left)/r.width*S.total;let n=S.findIndex(s=>s.at+s.w>w);jump(n<0?S.length-1:n)};
+$('bar').onkeydown=e=>{if(e.key==='ArrowRight')jump(i+5);if(e.key==='ArrowLeft')jump(i-5)};
+const r=LS.get('psc2219pod:rate');if(r)$('rate').value=r;
+if(syn){loadVoices();syn.onvoiceschanged=loadVoices}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&playing&&syn&&!syn.speaking)speak()});
+build();
+}
+</script>
+</body>
+</html>
