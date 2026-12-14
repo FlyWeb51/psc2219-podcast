@@ -41,7 +41,7 @@ header p{color:var(--mute);margin:8px 0 20px;max-width:62ch}
 <div class="wrap">
 <header>
 <h1>PSC 2219 final review podcast</h1>
-<p>Two episodes built from your study guide. Press play and it reads aloud; it saves your spot, so you can stop anytime and pick up where you left off.</p>
+<p>Three episodes built from your study guide, read by Michael. Press play and it reads aloud; it saves your spot, so you can stop anytime and pick up where you left off.</p>
 </header>
 <div class="tabs" id="tabs"></div>
 <section class="player" aria-label="Player">
@@ -57,7 +57,7 @@ header p{color:var(--mute);margin:8px 0 20px;max-width:62ch}
 <label>Speed <select id="rate"><option>0.8</option><option selected>1</option><option>1.1</option><option>1.25</option><option>1.5</option><option>1.75</option><option>2</option></select></label>
 <label>Voice <select id="voice"></select></label>
 </div>
-<p class="note" id="msg">Uses your device's built-in voice. Your spot is saved in this browser.</p>
+<p class="note" id="msg">Michael uses the best American male voice on your device, a little upbeat. Your spot is saved in this browser.</p>
 </section>
 </div>
 <style>
@@ -431,7 +431,9 @@ function speak(){
   const my=++tok;syn.cancel();
   if(i>=S.length){stop();i=0;show(false);return}
   const u=new SpeechSynthesisUtterance(S[i].t);u.rate=rate();
-  const v=voices.find(v=>v.name===$('voice').value);if(v)u.voice=v;
+  const pick=$('voice').value;
+  if(pick==='Michael'){const v=michaelVoice();if(v)u.voice=v;u.pitch=1.1;u.rate=rate()*1.04}
+  else{const v=voices.find(v=>v.name===pick);if(v)u.voice=v}
   u.onend=()=>{if(my!==tok||!playing)return;i++;if(i>=S.length){stop();i=0;LS.set('psc2219pod:pos:'+ep,{i:0});$('msg').textContent='Episode finished.';return}show(true);speak()};
   u.onerror=e=>{if(my!==tok)return;if(e.error!=='interrupted'&&e.error!=='canceled'){$('msg').textContent='The voice stopped: '+e.error+'. Press play to continue.';stop()}};
   syn.speak(u);
@@ -440,10 +442,16 @@ function play(){playing=true;$('play').textContent='❚❚';$('play').setAttribu
 function stop(){playing=false;tok++;if(syn)syn.cancel();$('play').textContent='▶';$('play').setAttribute('aria-label','Play')}
 function jump(n){i=Math.max(0,Math.min(S.length-1,n));show(true);if(playing)speak()}
 function chapStart(c){return S.findIndex(s=>s.c===c)}
+const MICHAEL=['Andrew','Guy','Brian','Christopher','Eric','Aaron','Evan','Alex','Tom','Mark','David','Fred'];
+function michaelVoice(){
+  const us=voices.filter(v=>/en[-_]US/i.test(v.lang));
+  for(const n of MICHAEL){const v=us.find(v=>v.name.includes(n)&&/natural|online/i.test(v.name))||us.find(v=>v.name.includes(n));if(v)return v}
+  return us.find(v=>/male/i.test(v.name)&&!/female/i.test(v.name))||us[0]||voices[0];
+}
 function loadVoices(){
   if(!syn)return;voices=syn.getVoices().filter(v=>/^en/i.test(v.lang));
-  const keep=LS.get('psc2219pod:voice');
-  $('voice').innerHTML=voices.map(v=>`<option${v.name===keep?' selected':''}>${v.name.replace(/[<>&]/g,'')}</option>`).join('')||'<option>Default</option>';
+  const keep=LS.get('psc2219pod:voice')||'Michael';
+  $('voice').innerHTML=`<option${keep==='Michael'?' selected':''}>Michael</option>`+voices.map(v=>`<option${v.name===keep?' selected':''}>${v.name.replace(/[<>&]/g,'')}</option>`).join('');
 }
 $('play').onclick=()=>playing?stop():play();
 $('back').onclick=()=>jump(i-1);$('fwd').onclick=()=>jump(i+1);
